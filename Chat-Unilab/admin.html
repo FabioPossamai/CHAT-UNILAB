@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 20px;
+      }
+
+      h2 {
+        color: #333;
+        text-align: center;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      }
+
+      th, td {
+        padding: 12px;
+        text-align: center;
+        border-bottom: 1px solid #ddd;
+      }
+
+      th {
+        background: #007BFF;
+        color: #fff;
+        text-transform: uppercase;
+        font-size: 14px;
+      }
+
+      tr:hover {
+        background-color: #f1f1f1;
+      }
+
+      .status-aberto {
+        color: #d9534f;
+        font-weight: bold;
+      }
+
+      .status-atendimento {
+        color: #28a745;
+        font-weight: bold;
+      }
+
+      .status-finalizado {
+        color: #6c757d;
+        font-weight: bold;
+      }
+
+      button {
+        background: #007BFF;
+        color: #fff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin: 2px;
+      }
+
+      button:hover {
+        background: #0056b3;
+      }
+
+      .btn-finalizar {
+        background: #dc3545;
+      }
+
+      .btn-finalizar:hover {
+        background: #a71d2a;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Painel Administrativo</h2>
+    <div id="lista"></div>
+
+    <script>
+      function carregar() {
+        google.script.run.withSuccessHandler(function(html) {
+          document.getElementById("lista").innerHTML = html;
+        }).listarChamadosHTML();
+      }
+
+      function aceitar(linha) {
+        google.script.run.withSuccessHandler(function() {
+          window.location.href = "?page=chat&chamadoId=" + linha;
+        }).aceitarChamado(linha);
+      }
+
+      function finalizar(linha) {
+        google.script.run.withSuccessHandler(function() {
+          alert("Chamado finalizado!");
+          carregar();
+        }).finalizarChamado(linha);
+      }
+
+      carregar();
+    </script>
+  </body>
+</html>

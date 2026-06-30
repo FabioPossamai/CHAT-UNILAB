@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 0;
+      }
+
+      h2 {
+        text-align: center;
+        background: #007BFF;
+        color: #fff;
+        padding: 10px;
+        margin: 0;
+      }
+
+      #mensagens {
+        height: 400px;
+        overflow-y: auto;
+        padding: 15px;
+        background: #e5ddd5;
+      }
+
+      .msg {
+        max-width: 70%;
+        padding: 10px;
+        border-radius: 8px;
+        margin: 8px 0;
+        clear: both;
+      }
+
+      .user {
+        background: #dcf8c6;
+        float: right;
+        text-align: right;
+      }
+
+      .admin {
+        background: #fff;
+        float: left;
+        text-align: left;
+      }
+
+      #input-area {
+        display: flex;
+        padding: 10px;
+        background: #fff;
+        border-top: 1px solid #ddd;
+      }
+
+      #autor, #msg {
+        flex: 1;
+        padding: 8px;
+        margin-right: 5px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+
+      button {
+        background: #007BFF;
+        color: #fff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      button:hover {
+        background: #0056b3;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Chat do Chamado</h2>
+    <div id="mensagens"></div>
+
+    <div id="input-area">
+      <input id="autor" placeholder="Seu nome">
+      <textarea id="msg" placeholder="Digite sua mensagem"></textarea>
+      <button onclick="enviar()">Enviar</button>
+    </div>
+
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      const chamadoId = urlParams.get("chamadoId");
+
+      function carregarMensagens() {
+        google.script.run.withSuccessHandler(function(dados) {
+          var html = "";
+          dados.forEach(function(linha) {
+            var classe = (linha[2] === "Admin") ? "admin" : "user";
+            html += "<div class='msg " + classe + "'><b>" + linha[2] + ":</b> " + linha[3] + "</div>";
+          });
+          document.getElementById("mensagens").innerHTML = html;
+          document.getElementById("mensagens").scrollTop = document.getElementById("mensagens").scrollHeight;
+        }).listarMensagens(chamadoId);
+      }
+
+      function enviar() {
+        google.script.run.enviarMensagem(
+          chamadoId,
+          document.getElementById("autor").value,
+          document.getElementById("msg").value
+        );
+        document.getElementById("msg").value = "";
+        carregarMensagens();
+      }
+
+      setInterval(carregarMensagens, 3000); // Atualiza a cada 3s
+    </script>
+    <script>
+  function verificarStatus() {
+    google.script.run.withSuccessHandler(function(status) {
+      if (status === "Finalizado") {
+        document.getElementById("mensagens").innerHTML += 
+          "<p style='text-align:center;color:red;font-weight:bold;'>Chat encerrado pelo administrador.</p>";
+        document.getElementById("msg").disabled = true;
+        document.querySelector("button").disabled = true;
+      }
+    }).verificarStatus(chamadoId);
+  }
+
+  setInterval(verificarStatus, 3000);
+</script>
+  </body>
+</html>

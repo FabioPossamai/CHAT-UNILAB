@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 0;
+      }
+
+      #modal {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.6);
+        z-index: 9999;
+      }
+
+      .modal-content {
+        background: #fff;
+        padding: 25px;
+        border-radius: 10px;
+        width: 320px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        animation: fadeIn 0.5s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      .modal-content h2 {
+        margin-top: 0;
+        color: #007BFF;
+      }
+
+      .modal-content p {
+        font-size: 15px;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="modal">
+      <div class="modal-content">
+        <h2>Chamado aberto com sucesso!</h2>
+        <p id="fila">Verificando posição na fila...</p>
+      </div>
+    </div>
+
+    <script>
+      // Captura o chamadoId da URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const chamadoId = urlParams.get("chamadoId");
+
+      // Atualiza a posição na fila
+      function atualizarFila() {
+        google.script.run.withSuccessHandler(function(fila) {
+          document.getElementById("fila").innerHTML =
+            "Existem <b>" + fila + "</b> pessoas na frente do seu chamado.";
+        }).contarFila(chamadoId);
+      }
+
+      // Verifica se o chamado foi aceito
+      function verificarStatus() {
+        google.script.run.withSuccessHandler(function(status) {
+          if (status === "Em atendimento") {
+            window.location.href = "?page=chat&chamadoId=" + chamadoId;
+          }
+        }).verificarStatus(chamadoId);
+      }
+
+      // Executa imediatamente ao carregar
+      atualizarFila();
+
+      // Atualiza periodicamente
+      setInterval(atualizarFila, 3000);
+      setInterval(verificarStatus, 3000);
+    </script>
+  </body>
+</html>
