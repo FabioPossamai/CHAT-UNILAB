@@ -135,7 +135,7 @@
     google.script.run.withSuccessHandler(function(chamadoId) {
       // Cria dinamicamente um link <a href> com ?page=espera
       var link = document.createElement("a");
-      link.href = "?page=espera;
+      window.location.href = "espera.html?chamadoId=" + data.chamadoId;
       link.textContent = "Ir para tela de espera";
 
       // Adiciona o link na página
